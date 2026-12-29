@@ -1,0 +1,14 @@
+{
+  "name": "cofre-e-nuvem",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cofre & Nuvem — trilhas de estudo de DevOps e Cibersegurança com flashcards, questionários de entrevista e calendário.",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

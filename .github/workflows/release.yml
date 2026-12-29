@@ -1,0 +1,64 @@
+# Gera os instaladores de Linux, Windows e macOS e cria um rascunho de Release no GitHub.
+# Como usar: faça push de uma tag (ex.: git tag v1.0.0 && git push origin v1.0.0)
+# ou rode manualmente na aba "Actions" → "Release" → "Run workflow".
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: ubuntu-22.04
+            args: ''
+          - platform: windows-latest
+            args: ''
+          - platform: macos-latest
+            args: '--target universal-apple-darwin'
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dependências do sistema (Linux)
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: 'Cofre & Nuvem v__VERSION__'
+          releaseBody: |
+            ## Como instalar
+            - **Windows:** baixe o arquivo `_x64-setup.exe` e dê dois cliques.
+            - **macOS:** baixe o `.dmg`, abra e arraste para Aplicativos. Na primeira vez, clique com o botão direito no app → **Abrir** (ou em Ajustes → Privacidade e Segurança → **Abrir Mesmo Assim**).
+            - **Linux (Ubuntu/Debian):** baixe o `.deb` e dê dois cliques (ou `sudo apt install ./arquivo.deb`).
+            - **Linux (qualquer distro):** baixe o `.AppImage`, marque como executável e dê dois cliques.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

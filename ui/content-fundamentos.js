@@ -1,0 +1,188 @@
+/* Módulo de fundamentos — exibido apenas para quem é completamente iniciante. */
+window.CONTENT = window.CONTENT || {};
+window.CONTENT.fundamentos = [
+  {
+    id: 'f1',
+    title: 'Como computadores e a internet funcionam',
+    summary: 'Antes de falar de servidores, containers ou ataques, você precisa entender o caminho que um dado percorre: do seu teclado até um servidor do outro lado do mundo. Nesta lição você vai ver o que são IP, DNS, roteadores, cliente/servidor e o que acontece quando você digita um endereço no navegador.',
+    objectives: ['Explicar o modelo cliente/servidor', 'Entender o que são endereço IP e DNS', 'Descrever o que acontece ao acessar um site'],
+    articles: [
+      { title: 'MDN — Como a Internet funciona?', url: 'https://developer.mozilla.org/pt-BR/docs/Learn/Common_questions/Web_mechanics/How_does_the_Internet_work', lang: 'PT' },
+      { title: 'Cloudflare — O que é DNS?', url: 'https://www.cloudflare.com/pt-br/learning/dns/what-is-dns/', lang: 'PT' },
+      { title: 'What happens when... (o que acontece ao digitar google.com)', url: 'https://github.com/alex/what-happens-when', lang: 'EN' },
+    ],
+    practice: 'Abra o terminal e rode "nslookup google.com" e "ping google.com". Anote o IP retornado e o tempo de resposta.',
+    quiz: [
+      { q: 'O que acontece quando você digita "google.com" no navegador e aperta Enter? Qual é o PRIMEIRO passo de rede relevante?', options: ['O navegador abre direto uma conexão TCP com o Google', 'O nome é resolvido para um endereço IP (cache local → resolvedor DNS)', 'O roteador baixa a página e entrega ao navegador', 'O servidor do Google envia a página antes de qualquer requisição'], answer: 1, explain: 'Antes de conectar, o navegador precisa do IP. Ele consulta caches (navegador, SO) e depois o resolvedor DNS. Só então abre a conexão TCP (e TLS, se HTTPS) e envia a requisição HTTP.', company: 'Google, Amazon (relatos de candidatos)' },
+      { q: 'Qual a função do DNS?', options: ['Criptografar o tráfego', 'Traduzir nomes de domínio em endereços IP', 'Atribuir IPs automaticamente aos dispositivos da rede', 'Bloquear sites maliciosos'], answer: 1, explain: 'DNS é a "agenda telefônica" da internet: traduz nomes (google.com) em IPs. Atribuir IPs automaticamente é papel do DHCP.', company: null },
+      { q: 'No modelo cliente/servidor, quem inicia a comunicação?', options: ['O servidor', 'O cliente', 'O roteador', 'O DNS'], answer: 1, explain: 'O cliente (ex.: navegador) faz a requisição; o servidor escuta e responde.', company: null },
+      { q: 'Qual a diferença entre IP público e IP privado?', options: ['Não há diferença', 'IP privado é usado dentro de redes locais (ex.: 192.168.x.x) e não é roteável na internet', 'IP público é sempre IPv6', 'IP privado é mais rápido'], answer: 1, explain: 'Faixas privadas (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) são usadas internamente; o NAT do roteador traduz para um IP público.', company: null },
+    ],
+    cards: [
+      { front: 'O que é DNS?', back: 'Domain Name System: sistema que traduz nomes de domínio (ex.: google.com) em endereços IP.' },
+      { front: 'O que é DHCP?', back: 'Protocolo que atribui automaticamente IP, máscara, gateway e DNS aos dispositivos de uma rede.' },
+      { front: 'Quais são as faixas de IP privado (RFC 1918)?', back: '10.0.0.0/8, 172.16.0.0/12 e 192.168.0.0/16.' },
+    ],
+  },
+  {
+    id: 'f2',
+    title: 'Linux e o terminal',
+    summary: 'Quase todo servidor na nuvem roda Linux, e quase toda ferramenta de segurança também. Aqui você aprende a navegar no sistema de arquivos, manipular arquivos, entender permissões e usar o terminal com confiança.',
+    objectives: ['Navegar com cd, ls, pwd', 'Criar, mover e apagar arquivos', 'Ler e alterar permissões (chmod/chown)', 'Usar pipes e redirecionamento'],
+    articles: [
+      { title: 'Linux Journey — trilha completa e gratuita', url: 'https://linuxjourney.com/', lang: 'EN' },
+      { title: 'Ubuntu — The Linux command line for beginners', url: 'https://ubuntu.com/tutorials/command-line-for-beginners', lang: 'EN' },
+      { title: 'MIT Missing Semester — The Shell', url: 'https://missing.csail.mit.edu/2020/course-shell/', lang: 'EN' },
+    ],
+    practice: 'Crie uma pasta "estudos", dentro dela um arquivo notas.txt, dê permissão 600 a ele e confira com "ls -l".',
+    quiz: [
+      { q: 'O que significa a permissão 755 em um arquivo?', options: ['Todos podem ler, escrever e executar', 'Dono: rwx; grupo: r-x; outros: r-x', 'Dono: rw-; grupo: r--; outros: r--', 'Somente root pode executar'], answer: 1, explain: '7 = 4+2+1 (rwx), 5 = 4+1 (r-x). Logo: dono rwx, grupo r-x, outros r-x.', company: 'Pergunta clássica de entrevista Linux' },
+      { q: 'Qual a diferença entre hard link e soft (symbolic) link?', options: ['Nenhuma', 'Hard link aponta para o mesmo inode; soft link aponta para o caminho e quebra se o original for apagado', 'Soft link copia o arquivo', 'Hard link funciona entre sistemas de arquivos diferentes, soft link não'], answer: 1, explain: 'Hard link é outro nome para o mesmo inode (não cruza filesystems). Symlink é um arquivo especial que guarda um caminho; se o alvo some, ele fica "quebrado".', company: 'Amazon, Google SRE (relatos de candidatos)' },
+      { q: 'O que o comando "cat log.txt | grep erro | wc -l" faz?', options: ['Apaga as linhas com "erro"', 'Conta quantas linhas contêm "erro"', 'Mostra o arquivo inteiro', 'Cria um arquivo chamado erro'], answer: 1, explain: 'O pipe (|) passa a saída de um comando como entrada do próximo: grep filtra as linhas e wc -l conta.', company: null },
+      { q: 'O que é um inode?', options: ['Um tipo de processo', 'Estrutura que guarda metadados de um arquivo (permissões, dono, blocos), mas não o nome', 'O diretório raiz', 'Um driver de disco'], answer: 1, explain: 'O inode guarda metadados e ponteiros para os blocos de dados. O nome do arquivo fica na entrada do diretório que aponta para o inode.', company: 'Google SRE (relatos de candidatos)' },
+    ],
+    cards: [
+      { front: 'chmod 644 — o que significa?', back: 'Dono: leitura+escrita (rw-); grupo e outros: somente leitura (r--).' },
+      { front: 'Diferença entre > e >> no shell', back: '> sobrescreve o arquivo; >> adiciona ao final do arquivo.' },
+      { front: 'O que faz o comando "sudo"?', back: 'Executa um comando com privilégios de outro usuário (por padrão, root), conforme regras do /etc/sudoers.' },
+    ],
+  },
+  {
+    id: 'f3',
+    title: 'Git e GitHub',
+    summary: 'Versionar código é obrigatório em qualquer vaga técnica. Você vai aprender commits, branches, merge, rebase, pull requests e como colaborar no GitHub — onde também vai montar seu portfólio.',
+    objectives: ['Criar repositórios e commits', 'Trabalhar com branches e merge', 'Abrir um Pull Request', 'Entender merge vs rebase'],
+    articles: [
+      { title: 'Pro Git (livro oficial, em português)', url: 'https://git-scm.com/book/pt-br/v2', lang: 'PT' },
+      { title: 'GitHub Docs — Hello World', url: 'https://docs.github.com/pt/get-started/start-your-journey/hello-world', lang: 'PT' },
+      { title: 'Learn Git Branching (interativo)', url: 'https://learngitbranching.js.org/?locale=pt_BR', lang: 'PT' },
+    ],
+    practice: 'Crie um repositório "meus-estudos" no GitHub, faça 3 commits, crie uma branch, altere um arquivo e abra um Pull Request para a main.',
+    quiz: [
+      { q: 'Qual a diferença entre "git merge" e "git rebase"?', options: ['São idênticos', 'Merge cria um commit de merge preservando o histórico; rebase reaplica os commits sobre outra base, gerando histórico linear', 'Rebase apaga a branch', 'Merge só funciona no GitHub'], answer: 1, explain: 'Rebase reescreve o histórico (novos hashes). Por isso, não se faz rebase de branches já compartilhadas.', company: 'Pergunta clássica de entrevista (várias empresas)' },
+      { q: 'Qual a diferença entre "git fetch" e "git pull"?', options: ['fetch baixa as mudanças sem integrá-las; pull = fetch + merge (ou rebase)', 'pull só baixa tags', 'fetch envia commits ao remoto', 'Nenhuma'], answer: 0, explain: 'git fetch atualiza as referências remotas (origin/main). git pull faz o fetch e integra na branch atual.', company: null },
+      { q: 'Você commitou uma senha por engano e já fez push. Qual a ação MAIS importante?', options: ['Apagar o arquivo e fazer novo commit', 'Revogar/rotacionar a credencial imediatamente, depois limpar o histórico', 'Tornar o repositório privado', 'Fazer git revert'], answer: 1, explain: 'Uma vez publicada, considere a credencial comprometida. Rotacione primeiro; depois limpe o histórico (git filter-repo / BFG).', company: 'Comum em vagas DevOps/Segurança' },
+      { q: 'O que é um Pull Request?', options: ['Um comando git', 'Uma proposta de mudança de uma branch para outra, com revisão de código', 'Um backup do repositório', 'Uma forma de clonar'], answer: 1, explain: 'PR (ou Merge Request no GitLab) é o fluxo de revisão antes de integrar código.', company: null },
+    ],
+    cards: [
+      { front: 'git stash — para que serve?', back: 'Guarda temporariamente alterações não commitadas, limpando a área de trabalho. Recupere com git stash pop.' },
+      { front: 'O que é HEAD no Git?', back: 'Ponteiro para o commit/branch atualmente em checkout.' },
+      { front: 'git reset --hard vs git revert', back: 'reset --hard move a branch e descarta mudanças (reescreve histórico). revert cria um novo commit que desfaz outro (seguro em branches compartilhadas).' },
+    ],
+  },
+  {
+    id: 'f4',
+    title: 'Lógica de programação com Python',
+    summary: 'Python é a linguagem mais usada em automação, DevOps e segurança. Aprenda variáveis, tipos, condicionais, laços, funções e como ler/escrever arquivos.',
+    objectives: ['Usar variáveis, tipos e operadores', 'Escrever condicionais e laços', 'Criar funções', 'Ler arquivos e tratar exceções'],
+    articles: [
+      { title: 'Tutorial oficial do Python (português)', url: 'https://docs.python.org/pt-br/3/tutorial/', lang: 'PT' },
+      { title: 'Automate the Boring Stuff with Python (grátis online)', url: 'https://automatetheboringstuff.com/', lang: 'EN' },
+      { title: 'LearnPython.org (exercícios interativos)', url: 'https://www.learnpython.org/', lang: 'EN' },
+    ],
+    practice: 'Escreva um script que leia um arquivo de log e conte quantas linhas contêm "ERROR", "WARNING" e "INFO".',
+    quiz: [
+      { q: 'Qual a diferença entre lista e tupla em Python?', options: ['Nenhuma', 'Lista é mutável; tupla é imutável', 'Tupla é mutável; lista é imutável', 'Tupla só guarda números'], answer: 1, explain: 'Tuplas são imutáveis e podem ser chaves de dicionário (se seus elementos forem hasheáveis).', company: 'Pergunta clássica de entrevista Python' },
+      { q: 'Como contar a frequência de cada palavra em um texto de forma eficiente?', options: ['Usando duas listas e laços aninhados', 'Usando um dicionário (ou collections.Counter)', 'Ordenando o texto', 'Usando uma tupla'], answer: 1, explain: 'Dicionários têm busca/inserção O(1) em média. collections.Counter faz isso pronto.', company: 'Comum em entrevistas técnicas iniciais' },
+      { q: 'Para que serve o bloco try/except?', options: ['Repetir código', 'Tratar exceções sem derrubar o programa', 'Declarar funções', 'Importar módulos'], answer: 1, explain: 'try/except captura erros (ex.: FileNotFoundError) para tratar de forma controlada.', company: null },
+      { q: 'O que "with open(\'a.txt\') as f:" garante?', options: ['Que o arquivo será criado', 'Que o arquivo será fechado ao sair do bloco, mesmo com erro', 'Leitura mais rápida', 'Que o arquivo é binário'], answer: 1, explain: 'O "with" usa um context manager que fecha o recurso automaticamente.', company: null },
+    ],
+    cards: [
+      { front: 'O que é um dicionário em Python?', back: 'Estrutura chave → valor (hash map), com busca média O(1). Ex.: {"nome": "Ana"}.' },
+      { front: 'O que é list comprehension?', back: 'Forma concisa de criar listas: [x*2 for x in nums if x > 0].' },
+      { front: 'Diferença entre "==" e "is" em Python', back: '"==" compara valores; "is" compara identidade (se é o mesmo objeto na memória).' },
+    ],
+  },
+  {
+    id: 'f5',
+    title: 'Estruturas de dados e complexidade (Big O)',
+    summary: 'Entrevistas técnicas cobram noções de complexidade e estruturas básicas. Você vai entender arrays, listas, pilhas, filas, hash maps, árvores e como medir o custo de um algoritmo.',
+    objectives: ['Entender notação Big O', 'Conhecer pilha, fila, hash map e árvore', 'Escolher a estrutura certa para cada problema'],
+    articles: [
+      { title: 'Big-O Cheat Sheet', url: 'https://www.bigocheatsheet.com/', lang: 'EN' },
+      { title: 'VisuAlgo — visualize estruturas e algoritmos', url: 'https://visualgo.net/pt', lang: 'PT' },
+      { title: 'Python Wiki — Time Complexity', url: 'https://wiki.python.org/moin/TimeComplexity', lang: 'EN' },
+    ],
+    practice: 'Implemente uma função que verifique se uma string com (), [] e {} está balanceada usando uma pilha.',
+    quiz: [
+      { q: 'Qual a complexidade de busca em um hash map (média)?', options: ['O(n)', 'O(log n)', 'O(1)', 'O(n²)'], answer: 2, explain: 'Em média O(1); no pior caso (muitas colisões) pode degradar para O(n).', company: 'Pergunta clássica (Amazon, Google — relatos)' },
+      { q: 'Qual estrutura segue a regra LIFO (último a entrar, primeiro a sair)?', options: ['Fila', 'Pilha', 'Árvore', 'Grafo'], answer: 1, explain: 'Pilha (stack) é LIFO. Fila (queue) é FIFO.', company: null },
+      { q: 'Qual a complexidade de uma busca binária em um array ordenado?', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], answer: 1, explain: 'A cada passo, metade do espaço de busca é descartada.', company: null },
+      { q: 'Como verificar se um array tem elementos duplicados em O(n)?', options: ['Dois laços aninhados', 'Percorrer guardando elementos vistos em um set', 'Ordenar e comparar vizinhos', 'Busca binária'], answer: 1, explain: 'Com um set, cada verificação é O(1) em média → O(n) total. Ordenar seria O(n log n).', company: 'Comum em entrevistas (LeetCode "Contains Duplicate")' },
+    ],
+    cards: [
+      { front: 'O que significa O(n)?', back: 'O custo cresce linearmente com o tamanho da entrada.' },
+      { front: 'Pilha vs Fila', back: 'Pilha: LIFO (push/pop no topo). Fila: FIFO (entra no fim, sai do início).' },
+      { front: 'Complexidade de ordenação eficiente (merge sort, timsort)', back: 'O(n log n).' },
+    ],
+  },
+  {
+    id: 'f6',
+    title: 'Redes: modelo OSI, TCP/IP e HTTP',
+    summary: 'DevOps e Segurança vivem de redes. Entenda as camadas OSI, a diferença entre TCP e UDP, portas, o handshake de 3 vias e como o protocolo HTTP funciona (métodos, status codes, headers).',
+    objectives: ['Explicar as 7 camadas do modelo OSI', 'Diferenciar TCP e UDP', 'Conhecer portas comuns', 'Entender métodos e códigos HTTP'],
+    articles: [
+      { title: 'Cloudflare — O que é o modelo OSI?', url: 'https://www.cloudflare.com/pt-br/learning/ddos/glossary/open-systems-interconnection-model-osi/', lang: 'PT' },
+      { title: 'MDN — Uma visão geral do HTTP', url: 'https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Overview', lang: 'PT' },
+      { title: 'MDN — Códigos de status HTTP', url: 'https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Status', lang: 'PT' },
+    ],
+    practice: 'Rode "curl -v https://example.com" e identifique: resolução DNS, conexão TCP, handshake TLS, requisição e status code.',
+    quiz: [
+      { q: 'Qual a diferença entre TCP e UDP?', options: ['UDP é orientado a conexão e confiável', 'TCP é orientado a conexão, garante entrega e ordem; UDP não, mas tem menos overhead', 'TCP é usado só para vídeo', 'Não há diferença prática'], answer: 1, explain: 'TCP: handshake, retransmissão, controle de fluxo. UDP: sem conexão, usado em DNS, streaming, jogos, VoIP.', company: 'Amazon, Cisco (relatos de candidatos)' },
+      { q: 'Como é o handshake de 3 vias do TCP?', options: ['ACK → SYN → FIN', 'SYN → SYN-ACK → ACK', 'HELLO → OK → DATA', 'SYN → ACK → FIN'], answer: 1, explain: 'Cliente envia SYN, servidor responde SYN-ACK, cliente confirma com ACK.', company: 'Pergunta clássica de entrevista de redes' },
+      { q: 'Qual código HTTP indica "não autorizado / autenticação necessária"?', options: ['403', '401', '404', '500'], answer: 1, explain: '401 = não autenticado. 403 = autenticado, mas sem permissão. 404 = não encontrado. 5xx = erro do servidor.', company: null },
+      { q: 'Em qual camada OSI um roteador opera principalmente?', options: ['Camada 2 (Enlace)', 'Camada 3 (Rede)', 'Camada 4 (Transporte)', 'Camada 7 (Aplicação)'], answer: 1, explain: 'Roteadores encaminham pacotes por IP (camada 3). Switches tradicionais operam na camada 2 (MAC).', company: null },
+    ],
+    cards: [
+      { front: 'Portas padrão: SSH, HTTP, HTTPS, DNS', back: 'SSH 22, HTTP 80, HTTPS 443, DNS 53.' },
+      { front: 'As 7 camadas do modelo OSI', back: 'Física, Enlace, Rede, Transporte, Sessão, Apresentação, Aplicação.' },
+      { front: 'Diferença entre GET e POST', back: 'GET busca dados (idempotente, parâmetros na URL). POST envia dados no corpo para criar/processar (não idempotente).' },
+    ],
+  },
+  {
+    id: 'f7',
+    title: 'Shell script (Bash) para automação',
+    summary: 'Automatizar tarefas repetitivas é o coração do DevOps e muito útil em segurança. Aprenda variáveis, condicionais, laços, argumentos e boas práticas em scripts Bash.',
+    objectives: ['Escrever scripts com variáveis e argumentos', 'Usar if, for e while', 'Tratar códigos de saída', 'Aplicar "set -euo pipefail"'],
+    articles: [
+      { title: 'LinuxCommand.org — Writing Shell Scripts', url: 'https://linuxcommand.org/lc3_writing_shell_scripts.php', lang: 'EN' },
+      { title: 'GNU Bash Manual', url: 'https://www.gnu.org/software/bash/manual/bash.html', lang: 'EN' },
+      { title: 'ShellCheck — analisador de scripts', url: 'https://www.shellcheck.net/', lang: 'EN' },
+    ],
+    practice: 'Crie um script backup.sh que compacte uma pasta recebida por argumento em um .tar.gz com a data no nome, e saia com erro se a pasta não existir.',
+    quiz: [
+      { q: 'O que "set -euo pipefail" faz em um script Bash?', options: ['Ativa modo debug', 'Sai no primeiro erro, trata variáveis não definidas como erro e falha o pipeline se qualquer comando falhar', 'Executa como root', 'Desativa a saída de erros'], answer: 1, explain: '-e: sai em erro; -u: erro em variável não definida; -o pipefail: o pipeline retorna erro se qualquer parte falhar.', company: 'Comum em vagas DevOps/SRE' },
+      { q: 'O que contém a variável $? ?', options: ['O PID do script', 'O código de saída do último comando', 'O número de argumentos', 'O nome do script'], answer: 1, explain: '$? = exit code do último comando (0 = sucesso). $$ = PID, $# = nº de argumentos, $0 = nome do script.', company: null },
+      { q: 'Como encontrar os 10 IPs que mais aparecem em um access.log (IP na 1ª coluna)?', options: ["grep -c ip access.log", "awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -10", 'cat access.log | head -10', 'wc -l access.log'], answer: 1, explain: 'Extrai a coluna, ordena, conta ocorrências (uniq -c precisa de entrada ordenada), ordena por contagem decrescente e pega 10.', company: 'Pergunta clássica de entrevista SRE/DevOps' },
+      { q: 'Por que colocar variáveis entre aspas ("$VAR")?', options: ['Por estética', 'Para evitar word splitting e expansão de glob quando o valor tem espaços ou *', 'Para tornar a variável global', 'Não faz diferença'], answer: 1, explain: 'Sem aspas, "meu arquivo.txt" vira dois argumentos. ShellCheck alerta sobre isso (SC2086).', company: null },
+    ],
+    cards: [
+      { front: 'O que é o shebang (#!/usr/bin/env bash)?', back: 'Primeira linha do script que indica qual interpretador deve executá-lo.' },
+      { front: 'Variáveis especiais: $0, $1, $#, $@', back: '$0 nome do script; $1 primeiro argumento; $# quantidade de argumentos; $@ todos os argumentos.' },
+      { front: 'Como agendar um script para rodar todo dia às 2h?', back: 'Com cron: "0 2 * * * /caminho/script.sh" (crontab -e) ou um timer do systemd.' },
+    ],
+  },
+  {
+    id: 'f8',
+    title: 'Bancos de dados e SQL',
+    summary: 'Aplicações guardam dados em bancos, e muitas falhas de segurança (como SQL Injection) e incidentes de produção envolvem eles. Aprenda SELECT, JOIN, índices e a diferença entre bancos relacionais e NoSQL.',
+    objectives: ['Escrever consultas SELECT com WHERE, ORDER BY e GROUP BY', 'Entender JOINs', 'Saber o que são índices e transações'],
+    articles: [
+      { title: 'SQLBolt — lições interativas de SQL', url: 'https://sqlbolt.com/', lang: 'EN' },
+      { title: 'PostgreSQL — Tutorial oficial', url: 'https://www.postgresql.org/docs/current/tutorial.html', lang: 'EN' },
+      { title: 'MongoDB — NoSQL explicado', url: 'https://www.mongodb.com/resources/basics/databases/nosql-explained', lang: 'EN' },
+    ],
+    practice: 'Complete as lições 1 a 6 do SQLBolt.',
+    quiz: [
+      { q: 'Qual a diferença entre INNER JOIN e LEFT JOIN?', options: ['Nenhuma', 'INNER retorna só linhas com correspondência nas duas tabelas; LEFT retorna todas da esquerda, com NULL onde não há correspondência', 'LEFT é mais rápido', 'INNER retorna tudo'], answer: 1, explain: 'LEFT JOIN preserva todas as linhas da tabela da esquerda.', company: 'Pergunta clássica de entrevista SQL' },
+      { q: 'Para que serve um índice em um banco de dados?', options: ['Criptografar dados', 'Acelerar buscas, ao custo de espaço e escrita mais lenta', 'Fazer backup', 'Validar dados'], answer: 1, explain: 'Índices (geralmente B-tree) evitam varrer a tabela inteira, mas precisam ser atualizados em cada escrita.', company: null },
+      { q: 'O que significa ACID?', options: ['Atomicidade, Consistência, Isolamento, Durabilidade', 'Acesso, Controle, Integridade, Dados', 'Um tipo de NoSQL', 'Algoritmo de criptografia'], answer: 0, explain: 'Propriedades das transações em bancos relacionais.', company: 'Comum em entrevistas de backend/DevOps' },
+      { q: 'Quando escolher um banco NoSQL em vez de relacional?', options: ['Sempre', 'Quando o esquema é flexível e o foco é escala horizontal/alta vazão, aceitando consistência eventual em alguns casos', 'Quando precisa de JOINs complexos', 'Nunca'], answer: 1, explain: 'É um trade-off: relacionais brilham em integridade e consultas complexas; NoSQL em flexibilidade e escala.', company: null },
+    ],
+    cards: [
+      { front: 'Para que serve GROUP BY?', back: 'Agrupa linhas com mesmo valor para aplicar agregações (COUNT, SUM, AVG).' },
+      { front: 'O que é uma chave estrangeira (foreign key)?', back: 'Coluna que referencia a chave primária de outra tabela, garantindo integridade referencial.' },
+      { front: 'WHERE vs HAVING', back: 'WHERE filtra linhas antes do agrupamento; HAVING filtra grupos após o GROUP BY.' },
+    ],
+  },
+];
